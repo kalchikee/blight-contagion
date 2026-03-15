@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blight Contagion — Detroit Vacancy Spread Analysis</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Leaflet.heat -->
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────────── -->
+<header id="header">
+  <div class="header-left">
+    <div class="header-eyebrow">Detroit, Michigan · Spatial Contagion Analysis</div>
+    <h1>Blight Contagion</h1>
+    <p class="header-sub">Does property abandonment spread like a disease?</p>
+  </div>
+  <div id="stat-bar">
+    <div class="stat-item">
+      <span class="stat-value" id="stat-morans">—</span>
+      <span class="stat-label">Moran's I</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-p">—</span>
+      <span class="stat-label">p-value</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-r2">—</span>
+      <span class="stat-label">Model R²</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-dlba">—</span>
+      <span class="stat-label">Vacant Parcels</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="stat-demos">—</span>
+      <span class="stat-label">Demolitions</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value verdict" id="stat-verdict">—</span>
+      <span class="stat-label">Contagion</span>
+    </div>
+  </div>
+</header>
+
+<!-- ── Map ─────────────────────────────────────────────────────────────── -->
+<div id="map"></div>
+
+<!-- ── Controls ────────────────────────────────────────────────────────── -->
+<div id="controls">
+  <div class="controls-title">Layers</div>
+  <label class="layer-toggle active" id="toggle-risk">
+    <input type="radio" name="base-layer" value="risk" checked />
+    <span class="dot" style="background:#e63946"></span>
+    Vacancy Risk Score
+  </label>
+  <label class="layer-toggle" id="toggle-lisa">
+    <input type="radio" name="base-layer" value="lisa" />
+    <span class="dot" style="background:#f4a261"></span>
+    LISA Clusters
+  </label>
+  <label class="layer-toggle" id="toggle-mcm">
+    <input type="radio" name="base-layer" value="mcm" />
+    <span class="dot" style="background:#457b9d"></span>
+    MCM Vacancy 2013–14
+  </label>
+
+  <hr />
+
+  <label class="layer-toggle overlay-toggle" id="toggle-demos">
+    <input type="checkbox" id="cb-demos" />
+    <span class="dot" style="background:#ffd166"></span>
+    Demolitions 2019+
+  </label>
+  <label class="layer-toggle overlay-toggle" id="toggle-blight">
+    <input type="checkbox" id="cb-blight" />
+    <span class="dot" style="background:#06d6a0"></span>
+    Blight Heatmap
+  </label>
+</div>
+
+<!-- ── Legend ──────────────────────────────────────────────────────────── -->
+<div id="legend">
+  <div class="legend-title" id="legend-title">Vacancy Risk Score</div>
+  <div id="legend-body"></div>
+</div>
+
+<!-- ── Info Panel ──────────────────────────────────────────────────────── -->
+<div id="info-panel">
+  <div id="info-default">
+    <div class="info-heading">About This Analysis</div>
+    <p>
+      This project tests whether property vacancy in Detroit spreads
+      like an infectious disease — each new vacancy increasing the
+      probability that neighboring properties will also be abandoned.
+    </p>
+    <div class="finding-box confirmed">
+      <div class="finding-label">Contagion Hypothesis</div>
+      <div class="finding-value" id="finding-verdict">Loading...</div>
+    </div>
+    <div class="finding-box">
+      <div class="finding-label">Spatial Autocorrelation</div>
+      <div class="finding-value" id="finding-morans">Loading...</div>
+    </div>
+    <div class="finding-box">
+      <div class="finding-label">Spatial Lag Correlation</div>
+      <div class="finding-value" id="finding-lag">Loading...</div>
+    </div>
+    <div class="finding-box">
+      <div class="finding-label">Predictive Model</div>
+      <div class="finding-value" id="finding-model">Loading...</div>
+    </div>
+    <div class="finding-box">
+      <div class="finding-label">Hot Spot Tracts</div>
+      <div class="finding-value" id="finding-hotspots">Loading...</div>
+    </div>
+    <div class="info-heading" style="margin-top:14px;">Data Sources</div>
+    <ul class="source-list" id="source-list"></ul>
+    <div style="font-size:10px;color:#555;margin-top:10px;">
+      Click any census tract on the map to see tract-level details.
+    </div>
+  </div>
+
+  <div id="info-tract" style="display:none;">
+    <button id="info-back" onclick="clearTractInfo()">&#8592; Back</button>
+    <div class="info-heading" id="tract-name">Tract Details</div>
+
+    <div class="tract-risk-badge" id="tract-risk-badge"></div>
+
+    <table class="tract-table" id="tract-table"></table>
+  </div>
+</div>
+
+<!-- ── Loading overlay ─────────────────────────────────────────────────── -->
+<div id="loading">
+  <div class="loading-inner">
+    <div class="spinner"></div>
+    <div class="loading-text">Loading Detroit vacancy data...</div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

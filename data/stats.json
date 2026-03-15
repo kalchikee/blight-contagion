@@ -1,0 +1,35 @@
+{
+  "total_tracts": 297,
+  "total_dlba_parcels": 52336,
+  "total_demolitions": 31493,
+  "demolitions_since_2019": 15203,
+  "blight_tickets_2022plus": 9979,
+  "morans_I_dlba": 0.4167,
+  "morans_I_p": 0.001,
+  "morans_I_z": 12.2809,
+  "contagion_confirmed": true,
+  "r_squared": 0.6327,
+  "model_coefficients": {
+    "mcm_vacancy_pct": 16.4257,
+    "demo_density": 84.8796,
+    "blight_density": -25.5641,
+    "dlba_spatial_lag_norm": 63.9718
+  },
+  "risk_distribution": {
+    "Very Low": 155,
+    "Low": 68,
+    "Moderate": 39,
+    "High": 27,
+    "Very High": 8
+  },
+  "high_risk_tracts": 35,
+  "hotspot_tracts": 36,
+  "pct_avg_vacant_mcm": 8.84,
+  "spatial_lag_correlation": 0.658,
+  "data_sources": {
+    "mcm_survey": "Motor City Mapping, 2013-14 (Data Driven Detroit)",
+    "dlba_parcels": "Detroit Land Bank Authority Inventory, 2025",
+    "demolitions": "Completed Residential Demolitions, City of Detroit",
+    "blight_tickets": "Blight Tickets 2022+, City of Detroit"
+  }
+}

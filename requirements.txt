@@ -1,0 +1,8 @@
+geopandas>=1.0
+pandas>=2.0
+numpy>=1.24
+libpysal>=4.10
+esda>=2.6
+scikit-learn>=1.3
+shapely>=2.0
+requests>=2.30
